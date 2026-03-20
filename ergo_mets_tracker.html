@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>エルゴメーター METs 計算・管理ツール</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --navy: #1a2e4a;
+  --blue: #1d5fa8;
+  --blue-light: #e8f1fb;
+  --text: #2c3e50;
+  --text-sub: #5a6a7a;
+  --border: #d4dbe3;
+  --bg: #f4f6f9;
+  --white: #ffffff;
+  --success: #1e7e4e;
+  --warn: #b05d00;
+  --danger: #c0392b;
+  --table-head: #edf1f5;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.6; }
+
+/* AdSense */
+.ad-slot { background: var(--white); border-top: 3px solid var(--navy); border-bottom: 1px solid var(--border); padding: 8px 16px; text-align: center; min-height: 56px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #999; letter-spacing: 0.05em; }
+
+/* Header */
+header { background: var(--navy); color: white; padding: 14px 20px 12px; border-bottom: 3px solid var(--blue); }
+.header-inner { max-width: 680px; margin: 0 auto; display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+header h1 { font-size: 17px; font-weight: 700; letter-spacing: 0.02em; }
+header p { font-size: 11px; color: #a8bfd0; margin-top: 2px; }
+.detail-link { font-size: 11px; color: #7ab4e8; text-decoration: none; border: 1px solid #3a6a9a; padding: 4px 10px; border-radius: 3px; white-space: nowrap; }
+.detail-link:hover { background: #1d4f80; }
+
+/* 本体 */
+.container { max-width: 680px; margin: 0 auto; padding: 12px 14px 32px; }
+
+/* タブ */
+.tab-bar { display: flex; border-bottom: 2px solid var(--border); margin-bottom: 16px; background: var(--white); border-radius: 4px 4px 0 0; overflow: hidden; }
+.tab-btn { flex: 1; padding: 10px 6px; font-size: 12px; font-weight: 600; color: var(--text-sub); background: none; border: none; cursor: pointer; letter-spacing: 0.03em; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: color 0.15s, border-color 0.15s; }
+.tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); background: var(--blue-light); }
+
+/* セクション */
+.section { display: none; }
+.section.active { display: block; }
+
+/* フォームブロック */
+.form-block { background: var(--white); border: 1px solid var(--border); border-radius: 4px; padding: 14px 16px; margin-bottom: 12px; }
+.block-title { font-size: 11px; font-weight: 700; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+.form-field { display: flex; flex-direction: column; gap: 4px; }
+.form-field.span2 { grid-column: 1 / -1; }
+.form-field label { font-size: 11px; font-weight: 600; color: var(--text-sub); letter-spacing: 0.03em; }
+.form-field input, .form-field select {
+  border: 1px solid var(--border); border-radius: 3px; padding: 8px 10px;
+  font-size: 14px; font-family: inherit; outline: none; width: 100%;
+  background: var(--white); color: var(--text); transition: border-color 0.15s;
+  -webkit-appearance: none; appearance: none;
+}
+.form-field input:focus { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(29,95,168,0.12); }
+
+/* 性別ラジオ */
+.sex-group { display: flex; gap: 0; border: 1px solid var(--border); border-radius: 3px; overflow: hidden; }
+.sex-group label { flex: 1; text-align: center; padding: 8px; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--text-sub); transition: background 0.15s; }
+.sex-group input[type=radio] { display: none; }
+.sex-group input[type=radio]:checked + label { background: var(--navy); color: white; }
+
+/* ボタン */
+.btn-calc { width: 100%; padding: 12px; background: var(--blue); color: white; border: none; border-radius: 3px; font-size: 15px; font-weight: 700; cursor: pointer; letter-spacing: 0.05em; margin-top: 4px; transition: background 0.15s; font-family: inherit; }
+.btn-calc:active { background: #155290; }
+.btn-sm { padding: 7px 14px; background: var(--white); color: var(--blue); border: 1px solid var(--blue); border-radius: 3px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; transition: background 0.15s; }
+.btn-sm:hover { background: var(--blue-light); }
+.btn-danger { background: none; border: 1px solid #e8c4c0; color: var(--danger); padding: 7px 14px; border-radius: 3px; font-size: 12px; cursor: pointer; font-family: inherit; }
+
+/* 結果パネル */
+.result-panel { display: none; background: var(--white); border: 1px solid var(--border); border-left: 4px solid var(--blue); border-radius: 4px; padding: 16px; margin-bottom: 12px; }
+.result-mets { font-size: 52px; font-weight: 300; color: var(--blue); line-height: 1; letter-spacing: -0.02em; }
+.result-mets span { font-size: 18px; font-weight: 400; color: var(--text-sub); margin-left: 4px; }
+.result-label { font-size: 13px; color: var(--text-sub); margin: 6px 0 12px; }
+.intensity-bar { height: 6px; border-radius: 3px; background: linear-gradient(90deg, #4caf50, #ffeb3b, #ff5722); margin: 8px 0 4px; position: relative; }
+.intensity-marker { position: absolute; top: -4px; width: 14px; height: 14px; background: var(--navy); border: 2px solid white; border-radius: 50%; transform: translateX(-50%); box-shadow: 0 1px 3px rgba(0,0,0,0.3); transition: left 0.4s; }
+.intensity-label { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-sub); }
+
+/* 活動テーブル */
+.act-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+.act-table th { background: var(--table-head); padding: 6px 10px; text-align: left; font-size: 11px; color: var(--text-sub); font-weight: 700; letter-spacing: 0.05em; border-bottom: 1px solid var(--border); }
+.act-table td { padding: 7px 10px; border-bottom: 1px solid #f0f3f6; }
+.act-table tr:last-child td { border-bottom: none; }
+.mets-val { font-weight: 700; font-size: 14px; text-align: center; width: 52px; }
+
+/* 目標バー */
+.goal-area { margin-top: 12px; }
+.goal-label { font-size: 11px; color: var(--text-sub); margin-bottom: 4px; }
+.goal-track { height: 18px; background: #edf1f5; border-radius: 2px; overflow: hidden; position: relative; }
+.goal-fill { height: 100%; background: var(--blue); border-radius: 2px; transition: width 0.5s ease; }
+.goal-pct { position: absolute; right: 6px; top: 2px; font-size: 11px; font-weight: 700; color: var(--navy); }
+
+/* グラフ */
+.chart-wrap { background: var(--white); border: 1px solid var(--border); border-radius: 4px; padding: 14px; margin-bottom: 12px; }
+.chart-title { font-size: 12px; font-weight: 700; color: var(--text-sub); letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 10px; }
+.chart-area { position: relative; height: 220px; }
+.chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.chip { padding: 4px 10px; border-radius: 2px; font-size: 11px; border: 1px solid var(--border); background: var(--white); cursor: pointer; font-weight: 600; color: var(--text-sub); letter-spacing: 0.02em; }
+.chip.on { background: var(--navy); color: white; border-color: var(--navy); }
+
+/* 逆算 */
+.reverse-result { display: none; margin-top: 12px; background: #f0f7f0; border: 1px solid #b8d8b8; border-radius: 4px; padding: 14px; }
+.rev-watt { font-size: 38px; font-weight: 300; color: var(--success); }
+.rev-watt span { font-size: 16px; }
+
+/* 履歴テーブル */
+.hist-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.hist-table th { background: var(--table-head); padding: 7px 10px; text-align: left; font-size: 11px; color: var(--text-sub); font-weight: 700; letter-spacing: 0.05em; border-bottom: 2px solid var(--border); }
+.hist-table td { padding: 8px 10px; border-bottom: 1px solid #f0f3f6; }
+.hist-table tr:last-child td { border-bottom: none; }
+.del-btn { background: none; border: none; color: #c0a0a0; cursor: pointer; font-size: 14px; padding: 2px 6px; }
+.no-data { text-align: center; padding: 32px 16px; color: var(--text-sub); font-size: 13px; }
+
+/* 免責 */
+.disclaimer { font-size: 11px; color: var(--text-sub); background: #fffdf0; border: 1px solid #e8e0c0; border-radius: 3px; padding: 10px 12px; margin-top: 12px; line-height: 1.7; }
+
+/* AdSense下 */
+.ad-slot-bottom { background: var(--white); border-top: 1px solid var(--border); padding: 12px 16px; text-align: center; min-height: 90px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #aaa; letter-spacing: 0.05em; margin-top: 16px; }
+
+@media (min-width: 480px) {
+  .form-grid { grid-template-columns: 1fr 1fr 1fr; }
+  .form-field.span2 { grid-column: auto; }
+  .form-field.span3 { grid-column: 1 / -1; }
+}
+</style>
+</head>
+<body>
+
+<!-- AdSense 上部 -->
+<div class="ad-slot">
+  <!-- Google AdSense: data-ad-client="ca-pub-XXXXX" data-ad-slot="XXXXX" -->
+  ADVERTISEMENT
+</div>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>エルゴメーター METs 計算・管理ツール</h1>
+      <p>Cycle Ergometer — METs Assessment &amp; Progress Tracking</p>
+    </div>
+    <a href="mets_reference.html" class="detail-link" target="_blank">詳細 METs 対応表 →</a>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('calc',this)">計算・記録</button>
+    <button class="tab-btn" onclick="switchTab('graph',this)">推移グラフ</button>
+    <button class="tab-btn" onclick="switchTab('reverse',this)">逆算</button>
+    <button class="tab-btn" onclick="switchTab('history',this)">履歴</button>
+  </div>
+
+  <!-- ===== 計算タブ ===== -->
+  <div id="tab-calc" class="section active">
+    <div class="form-block">
+      <div class="block-title">セッション情報</div>
+      <div class="form-grid">
+        <div class="form-field span2">
+          <label>識別ラベル（自由記入 — 氏名・生年月日等の個人特定情報は入力しないこと）</label>
+          <input type="text" id="label" placeholder="例：A01、リョウ、Pt-03" maxlength="20">
+        </div>
+        <div class="form-field">
+          <label>性別（参考）</label>
+          <div class="sex-group">
+            <input type="radio" name="sex" id="sex-m" value="M">
+            <label for="sex-m">男性</label>
+            <input type="radio" name="sex" id="sex-f" value="F">
+            <label for="sex-f">女性</label>
+          </div>
+        </div>
+        <div class="form-field">
+          <label>測定日</label>
+          <input type="date" id="date">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-block">
+      <div class="block-title">測定値</div>
+      <div class="form-grid">
+        <div class="form-field">
+          <label>体重（kg）</label>
+          <input type="number" id="weight" placeholder="60" min="20" max="200" step="0.5">
+        </div>
+        <div class="form-field">
+          <label>負荷（Watt）</label>
+          <input type="number" id="watts" placeholder="50" min="0" max="400">
+        </div>
+        <div class="form-field">
+          <label>時間（分）</label>
+          <input type="number" id="duration" placeholder="20" min="1" max="120">
+        </div>
+        <div class="form-field">
+          <label>最高心拍数（任意）</label>
+          <input type="number" id="hr" placeholder="120" min="40" max="220">
+        </div>
+        <div class="form-field span2">
+          <label>目標 METs（任意）</label>
+          <div style="display:flex; gap:8px;">
+            <input type="number" id="goal-input" placeholder="4.0" min="1" max="15" step="0.5" style="flex:1;">
+            <button class="btn-sm" onclick="saveGoal()">設定</button>
+          </div>
+        </div>
+      </div>
+      <button class="btn-calc" onclick="doCalc()">計算して保存</button>
+    </div>
+
+    <!-- 結果 -->
+    <div class="result-panel" id="result-panel">
+      <div style="display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+        <div>
+          <div class="result-mets" id="r-mets">—<span>METs</span></div>
+          <div class="result-label" id="r-intensity">—</div>
+        </div>
+        <div id="r-extra" style="font-size:12px; color:var(--text-sub); text-align:right; line-height:1.8;"></div>
+      </div>
+      <div class="intensity-bar">
+        <div class="intensity-marker" id="r-marker" style="left:10%"></div>
+      </div>
+      <div class="intensity-label"><span>1 METs（安静）</span><span>12+ METs（最大）</span></div>
+      <div id="r-goal-area" class="goal-area"></div>
+      <table class="act-table" id="r-act-table">
+        <thead><tr><th>METs</th><th>同等の活動・動作</th><th>強度分類</th></tr></thead>
+        <tbody id="r-act-body"></tbody>
+      </table>
+      <div style="margin-top:10px; font-size:11px; text-align:right;">
+        <a href="mets_reference.html" target="_blank" style="color:var(--blue); text-decoration:none; font-weight:600;">詳細 METs 対応表を見る →</a>
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      本ツールは ACSM 式（VO₂ = 10.8 × W / BW + 7 、METs = VO₂ / 3.5）による推定値です。実際の運動強度は個人差があります。医療・リハビリへの使用は専門職の判断のもとで行ってください。識別ラベルに患者氏名・生年月日等を入力しないでください（自己責任）。データはブラウザ内（localStorage）にのみ保存され、外部に送信されません。
+    </div>
+  </div>
+
+  <!-- ===== グラフタブ ===== -->
+  <div id="tab-graph" class="section">
+    <div class="chart-wrap">
+      <div class="chart-title">METs 経時推移</div>
+      <div class="chip-row" id="chip-row"></div>
+      <div class="chart-area"><canvas id="chart-mets"></canvas></div>
+      <div id="no-data-mets" class="no-data" style="display:none;">記録がありません。「計算・記録」タブからデータを追加してください。</div>
+    </div>
+    <div class="chart-wrap">
+      <div class="chart-title">負荷量 Watt 経時推移</div>
+      <div class="chart-area"><canvas id="chart-watt"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ===== 逆算タブ ===== -->
+  <div id="tab-reverse" class="section">
+    <div class="form-block">
+      <div class="block-title">目標 METs → 必要 Watt 数を逆算</div>
+      <div class="form-grid">
+        <div class="form-field">
+          <label>体重（kg）</label>
+          <input type="number" id="rev-bw" placeholder="60" min="20" max="200" step="0.5">
+        </div>
+        <div class="form-field">
+          <label>目標 METs</label>
+          <input type="number" id="rev-mets" placeholder="4.0" min="1" max="15" step="0.5">
+        </div>
+      </div>
+      <button class="btn-calc" style="margin-top:10px;" onclick="doReverse()">Watt 数を算出</button>
+      <div class="reverse-result" id="rev-result">
+        <div style="font-size:12px; color:var(--text-sub); margin-bottom:2px;">推奨負荷量</div>
+        <div class="rev-watt" id="rev-watt-val">— <span>W</span></div>
+        <div id="rev-detail" style="font-size:13px; color:var(--text-sub); margin-top:8px; line-height:1.7;"></div>
+      </div>
+    </div>
+    <div class="form-block" style="margin-top:0;">
+      <div class="block-title">主要 METs 早見表</div>
+      <table class="act-table">
+        <thead><tr><th>METs</th><th>代表的な活動</th><th>強度</th></tr></thead>
+        <tbody id="quick-table"></tbody>
+      </table>
+      <div style="margin-top:10px; text-align:right;">
+        <a href="mets_reference.html" target="_blank" style="color:var(--blue); font-size:12px; font-weight:600; text-decoration:none;">全 METs 詳細表（別ページ）→</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 履歴タブ ===== -->
+  <div id="tab-history" class="section">
+    <div class="form-block">
+      <div class="block-title">保存済み記録</div>
+      <div id="hist-body"></div>
+      <div style="margin-top:10px; text-align:right;">
+        <button class="btn-danger" onclick="clearAll()">全データを削除</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- AdSense 下部 -->
+<div class="ad-slot-bottom">
+  <!-- Google AdSense: data-ad-client="ca-pub-XXXXX" data-ad-slot="XXXXX" -->
+  ADVERTISEMENT
+</div>
+
+<script>
+// ======== データ定義 ========
+const INTENSITY = [
+  { min:1.0, max:1.6, name:"安静", color:"#78909c" },
+  { min:1.6, max:2.0, name:"非常に軽い", color:"#546e7a" },
+  { min:2.0, max:3.0, name:"軽い", color:"#2196f3" },
+  { min:3.0, max:4.0, name:"中程度", color:"#26a69a" },
+  { min:4.0, max:5.0, name:"やや強い", color:"#66bb6a" },
+  { min:5.0, max:6.0, name:"強い", color:"#ffa726" },
+  { min:6.0, max:7.5, name:"かなり強い", color:"#ef6c00" },
+  { min:7.5, max:9.0, name:"非常に強い", color:"#e53935" },
+  { min:9.0, max:99, name:"最大強度", color:"#880e4f" },
+];
+
+// 代表的な活動の早見表（逆算ページ用・結果ページ用）
+const QUICK_ACTS = [
+  { mets:1.0, act:"仰臥位安静、睡眠", int:"安静" },
+  { mets:1.3, act:"座位安静（TV視聴、読書）", int:"安静" },
+  { mets:1.8, act:"立位安静、トイレ動作", int:"非常に軽い" },
+  { mets:2.0, act:"入浴・シャワー、食事、更衣、洗面", int:"軽い" },
+  { mets:2.3, act:"ストレッチ、立って身支度", int:"軽い" },
+  { mets:2.5, act:"皿洗い、ゆっくり歩行（2.7km/h）", int:"軽い" },
+  { mets:3.0, act:"普通歩行（3.2km/h）、料理、掃除（普通）", int:"中程度" },
+  { mets:3.3, act:"掃除機かけ、自転車（軽い・12km/h）", int:"中程度" },
+  { mets:3.5, act:"速歩（4.5km/h）、階段昇降（ゆっくり）", int:"中程度" },
+  { mets:4.0, act:"速歩（5.5km/h）、自転車（普通・16km/h）、卓球", int:"やや強い" },
+  { mets:4.3, act:"速歩（6.4km/h）、軽い筋トレ", int:"やや強い" },
+  { mets:5.0, act:"速い速歩（≈6.4km/h）、バドミントン", int:"強い" },
+  { mets:5.5, act:"軽いジョギング、水泳（ゆっくり）", int:"強い" },
+  { mets:6.0, act:"自転車（速い・22km/h）、エアロビクス", int:"かなり強い" },
+  { mets:7.0, act:"ジョギング（≈7km/h）、バスケットボール", int:"非常に強い" },
+  { mets:8.0, act:"ランニング（8km/h）、水泳（普通）", int:"非常に強い" },
+  { mets:9.0, act:"ランニング（9km/h）、縄跳び", int:"最大強度" },
+  { mets:10.0, act:"ランニング（10km/h）、競泳", int:"最大強度" },
+  { mets:11.0, act:"ランニング（11km/h）", int:"最大強度" },
+  { mets:12.0, act:"ランニング（12km/h以上）、全力スプリント", int:"最大強度" },
+];
+
+function getIntensity(mets) {
+  return INTENSITY.find(i => mets >= i.min && mets < i.max) || INTENSITY[INTENSITY.length-1];
+}
+
+function getNearestActs(mets, n=5) {
+  return [...QUICK_ACTS].sort((a,b) => Math.abs(a.mets-mets) - Math.abs(b.mets-mets)).slice(0,n);
+}
+
+// ======== 状態 ========
+let records = JSON.parse(localStorage.getItem('ergo_v2') || '[]');
+let goalMets = parseFloat(localStorage.getItem('ergo_goal_v2') || '0');
+let activeLabel = null;
+let chartMets = null, chartWatt = null;
+const COLORS = ['#1d5fa8','#1e7e4e','#b05d00','#c0392b','#6a0dad','#0e7490','#92400e'];
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('date').value = new Date().toISOString().split('T')[0];
+  if (goalMets) document.getElementById('goal-input').value = goalMets;
+  renderQuickTable();
+  renderHistory();
+});
+
+// ======== 計算 ========
+function doCalc() {
+  const label = (document.getElementById('label').value.trim()) || '未設定';
+  const bw = parseFloat(document.getElementById('weight').value);
+  const w = parseFloat(document.getElementById('watts').value);
+  const dur = parseFloat(document.getElementById('duration').value)||null;
+  const hr = parseFloat(document.getElementById('hr').value)||null;
+  const date = document.getElementById('date').value;
+  const sex = document.querySelector('input[name=sex]:checked')?.value || null;
+
+  if (!bw || !w || !date) { alert('体重・負荷（Watt）・測定日を入力してください'); return; }
+
+  const mets = Math.round(((10.8 * w / bw) + 7) / 3.5 * 10) / 10;
+  const info = getIntensity(mets);
+  const nearby = getNearestActs(mets, 5);
+
+  // 表示
+  document.getElementById('r-mets').innerHTML = mets.toFixed(1) + '<span> METs</span>';
+  document.getElementById('r-intensity').textContent = info.name + ' 強度';
+  document.getElementById('r-intensity').style.color = info.color;
+
+  // マーカー位置（1〜12+ METs を 0〜100% にマッピング）
+  const pct = Math.min(95, Math.max(3, (mets - 1) / 11 * 100));
+  document.getElementById('r-marker').style.left = pct + '%';
+
+  // 付加情報
+  let extra = `${w}W / ${bw}kg`;
+  if (dur) extra += `<br>${dur}分`;
+  if (hr) extra += `<br>最高心拍 ${hr} bpm`;
+  document.getElementById('r-extra').innerHTML = extra;
+
+  // 目標達成率
+  if (goalMets > 0) {
+    const p = Math.min(100, Math.round(mets/goalMets*100));
+    document.getElementById('r-goal-area').innerHTML = `
+      <div class="goal-label">目標 ${goalMets} METs への達成率</div>
+      <div class="goal-track"><div class="goal-fill" style="width:${p}%"></div><div class="goal-pct">${p}%</div></div>`;
+  } else { document.getElementById('r-goal-area').innerHTML = ''; }
+
+  // 活動テーブル
+  let tb = '';
+  nearby.forEach(a => {
+    const ai = getIntensity(a.mets);
+    tb += `<tr>
+      <td class="mets-val" style="color:${ai.color}">${a.mets.toFixed(1)}</td>
+      <td>${a.act}</td>
+      <td style="font-size:11px; color:${ai.color}; white-space:nowrap;">${a.int}</td>
+    </tr>`;
+  });
+  document.getElementById('r-act-body').innerHTML = tb;
+  document.getElementById('result-panel').style.display = 'block';
+  document.getElementById('result-panel').scrollIntoView({ behavior:'smooth', block:'nearest' });
+
+  // 保存
+  records.push({ label, sex, bw, w, dur, hr, date, mets });
+  localStorage.setItem('ergo_v2', JSON.stringify(records));
+}
+
+function saveGoal() {
+  const v = parseFloat(document.getElementById('goal-input').value);
+  if (v > 0) { goalMets = v; localStorage.setItem('ergo_goal_v2', v); }
+}
+
+// ======== 逆算 ========
+function doReverse() {
+  const bw = parseFloat(document.getElementById('rev-bw').value);
+  const tm = parseFloat(document.getElementById('rev-mets').value);
+  if (!bw || !tm) { alert('体重と目標METsを入力してください'); return; }
+  const watts = Math.round((tm * 3.5 - 7) * bw / 10.8);
+  const info = getIntensity(tm);
+  document.getElementById('rev-watt-val').innerHTML = Math.max(0,watts) + ' <span>W</span>';
+  document.getElementById('rev-watt-val').style.color = info.color;
+  document.getElementById('rev-detail').innerHTML =
+    `体重 ${bw} kg で <strong>${tm} METs（${info.name}）</strong> を達成するには、<br>
+     エルゴメーター負荷 <strong>${Math.max(0,watts)} W</strong> が必要です。`;
+  document.getElementById('rev-result').style.display = 'block';
+}
+
+function renderQuickTable() {
+  let html = '';
+  QUICK_ACTS.forEach(a => {
+    const i = getIntensity(a.mets);
+    html += `<tr>
+      <td class="mets-val" style="color:${i.color}">${a.mets.toFixed(1)}</td>
+      <td>${a.act}</td>
+      <td style="font-size:11px; color:${i.color}; white-space:nowrap;">${a.int}</td>
+    </tr>`;
+  });
+  document.getElementById('quick-table').innerHTML = html;
+}
+
+// ======== グラフ ========
+function renderGraph() {
+  const labels = [...new Set(records.map(r => r.label))];
+  if (!records.length) {
+    document.getElementById('no-data-mets').style.display = 'block';
+    return;
+  }
+  document.getElementById('no-data-mets').style.display = 'none';
+
+  const chipRow = document.getElementById('chip-row');
+  chipRow.innerHTML = '';
+  labels.forEach(l => {
+    const c = document.createElement('button');
+    c.className = 'chip' + (activeLabel === null || activeLabel === l ? ' on' : '');
+    c.textContent = l;
+    c.onclick = () => { activeLabel = activeLabel === l ? null : l; renderGraph(); };
+    chipRow.appendChild(c);
+  });
+
+  const filtered = activeLabel ? records.filter(r => r.label === activeLabel) : records;
+  const sorted = [...filtered].sort((a,b) => a.date.localeCompare(b.date));
+  const visLabels = labels.filter(l => !activeLabel || l === activeLabel);
+
+  const mkDatasets = (key) => visLabels.map((l, i) => {
+    const d = sorted.filter(r => r.label === l);
+    return { label: l, data: d.map(r => ({ x: r.date, y: r[key] })),
+      borderColor: COLORS[i%COLORS.length], backgroundColor: COLORS[i%COLORS.length]+'18',
+      tension: 0.3, pointRadius: 4, pointHoverRadius: 6, fill: false, borderWidth: 2 };
+  });
+
+  const chartOpts = (yLabel) => ({
+    responsive: true, maintainAspectRatio: false,
+    scales: {
+      x: { type:'category', title:{ display:true, text:'測定日', font:{size:11} }, ticks:{ font:{size:10}, maxRotation:45 } },
+      y: { title:{ display:true, text: yLabel, font:{size:11} }, beginAtZero: false }
+    },
+    plugins: { legend:{ position:'top', labels:{ font:{size:11}, boxWidth:12 } } }
+  });
+
+  if (chartMets) chartMets.destroy();
+  if (chartWatt) chartWatt.destroy();
+
+  const metsDS = mkDatasets('mets');
+  if (goalMets > 0) {
+    const dates = sorted.map(r => r.date);
+    metsDS.push({ label:`目標 ${goalMets} METs`, data: dates.map(d => ({x:d,y:goalMets})),
+      borderColor:'#c0392b', borderDash:[6,4], borderWidth:1.5, pointRadius:0, fill:false });
+  }
+
+  chartMets = new Chart(document.getElementById('chart-mets').getContext('2d'),
+    { type:'line', data:{ datasets: metsDS }, options: chartOpts('METs') });
+  chartWatt = new Chart(document.getElementById('chart-watt').getContext('2d'),
+    { type:'line', data:{ datasets: mkDatasets('w') }, options: chartOpts('Watt') });
+}
+
+// ======== 履歴 ========
+function renderHistory() {
+  const el = document.getElementById('hist-body');
+  if (!records.length) { el.innerHTML = '<div class="no-data">記録がありません。</div>'; return; }
+  const sorted = [...records].sort((a,b) => b.date.localeCompare(a.date));
+  let h = '<div style="overflow-x:auto;"><table class="hist-table"><thead><tr><th>日付</th><th>ラベル</th><th>Watt</th><th>体重</th><th>METs</th><th></th></tr></thead><tbody>';
+  sorted.forEach((r, _) => {
+    const idx = records.indexOf(r);
+    const col = getIntensity(r.mets).color;
+    h += `<tr><td>${r.date}</td><td>${r.label}</td><td>${r.w}W</td><td>${r.bw}kg</td>
+      <td style="font-weight:700; color:${col};">${r.mets}</td>
+      <td><button class="del-btn" onclick="delRec(${idx})">×</button></td></tr>`;
+  });
+  h += '</tbody></table></div>';
+  el.innerHTML = h;
+}
+
+function delRec(idx) {
+  if (!confirm('この記録を削除しますか？')) return;
+  records.splice(idx, 1);
+  localStorage.setItem('ergo_v2', JSON.stringify(records));
+  renderHistory();
+}
+function clearAll() {
+  if (!confirm('全データを削除しますか？元に戻せません。')) return;
+  records = [];
+  localStorage.setItem('ergo_v2', JSON.stringify(records));
+  renderHistory();
+}
+
+// ======== タブ ========
+function switchTab(name, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+  if (name === 'graph') renderGraph();
+  if (name === 'history') renderHistory();
+}
+</script>
+</body>
+</html>

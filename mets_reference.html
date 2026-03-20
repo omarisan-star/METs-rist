@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>METs 詳細対応表 — 身体活動強度リファレンス</title>
+<style>
+:root {
+  --navy: #1a2e4a;
+  --blue: #1d5fa8;
+  --blue-light: #e8f1fb;
+  --text: #2c3e50;
+  --text-sub: #5a6a7a;
+  --border: #d4dbe3;
+  --bg: #f4f6f9;
+  --white: #ffffff;
+  --table-head: #edf1f5;
+  --table-stripe: #f8fafc;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.6; }
+
+.ad-slot { background: var(--white); border-top: 3px solid var(--navy); border-bottom: 1px solid var(--border); padding: 8px 16px; text-align: center; min-height: 56px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #aaa; letter-spacing: 0.05em; }
+
+header { background: var(--navy); color: white; padding: 14px 20px 12px; border-bottom: 3px solid var(--blue); }
+.header-inner { max-width: 860px; margin: 0 auto; display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+header h1 { font-size: 17px; font-weight: 700; letter-spacing: 0.02em; }
+header p { font-size: 11px; color: #a8bfd0; margin-top: 2px; }
+.back-link { font-size: 11px; color: #7ab4e8; text-decoration: none; border: 1px solid #3a6a9a; padding: 4px 10px; border-radius: 3px; white-space: nowrap; }
+.back-link:hover { background: #1d4f80; }
+
+.container { max-width: 860px; margin: 0 auto; padding: 16px 14px 40px; }
+
+/* 検索・フィルター */
+.search-bar { background: var(--white); border: 1px solid var(--border); border-radius: 4px; padding: 12px 14px; margin-bottom: 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.search-bar input { flex: 1; min-width: 160px; border: 1px solid var(--border); border-radius: 3px; padding: 7px 10px; font-size: 14px; font-family: inherit; outline: none; }
+.search-bar input:focus { border-color: var(--blue); }
+.filter-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.fchip { padding: 4px 10px; border-radius: 2px; font-size: 11px; border: 1px solid var(--border); background: var(--white); cursor: pointer; font-weight: 600; color: var(--text-sub); letter-spacing: 0.02em; transition: all 0.15s; }
+.fchip.on { background: var(--navy); color: white; border-color: var(--navy); }
+
+/* カテゴリブロック */
+.cat-block { background: var(--white); border: 1px solid var(--border); border-radius: 4px; margin-bottom: 14px; overflow: hidden; }
+.cat-header { background: var(--navy); color: white; padding: 8px 14px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; display: flex; align-items: center; gap: 8px; }
+.cat-header .cat-count { font-size: 10px; opacity: 0.7; font-weight: 400; }
+table.mets-tbl { width: 100%; border-collapse: collapse; }
+table.mets-tbl thead th { background: var(--table-head); padding: 7px 12px; text-align: left; font-size: 11px; font-weight: 700; color: var(--text-sub); letter-spacing: 0.05em; border-bottom: 1px solid var(--border); white-space: nowrap; }
+table.mets-tbl tbody tr:nth-child(even) { background: var(--table-stripe); }
+table.mets-tbl tbody tr { border-bottom: 1px solid #edf1f5; }
+table.mets-tbl tbody tr:last-child { border-bottom: none; }
+table.mets-tbl td { padding: 7px 12px; font-size: 13px; vertical-align: middle; }
+.mv { font-size: 14px; font-weight: 700; text-align: center; width: 56px; }
+.int-badge { display: inline-block; padding: 2px 8px; border-radius: 2px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+
+/* 出典 */
+.source { font-size: 11px; color: var(--text-sub); background: #f8f9fa; border: 1px solid var(--border); border-radius: 3px; padding: 10px 14px; margin-top: 8px; line-height: 1.7; }
+
+/* 凡例 */
+.legend { background: var(--white); border: 1px solid var(--border); border-radius: 4px; padding: 12px 14px; margin-bottom: 12px; }
+.legend-title { font-size: 11px; font-weight: 700; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; }
+.legend-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-sub); }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+.ad-mid { background: var(--white); border: 1px solid var(--border); border-radius: 4px; padding: 8px; text-align: center; min-height: 80px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #aaa; margin-bottom: 14px; }
+.ad-bottom { background: var(--white); border-top: 1px solid var(--border); padding: 12px; text-align: center; min-height: 90px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #aaa; margin-top: 16px; }
+
+.no-match { text-align: center; padding: 24px; color: var(--text-sub); font-size: 13px; }
+</style>
+</head>
+<body>
+
+<div class="ad-slot">ADVERTISEMENT</div>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>METs 詳細活動対応表</h1>
+      <p>Compendium of Physical Activities 2011（Ainsworth et al.）および厚生労働省「健康づくりのための身体活動基準 2013」に基づく</p>
+    </div>
+    <a href="ergo_mets_tracker.html" class="back-link">← 計算ツールに戻る</a>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- 凡例 -->
+  <div class="legend">
+    <div class="legend-title">強度分類と METs の目安</div>
+    <div class="legend-row" id="legend-row"></div>
+  </div>
+
+  <!-- 検索・フィルター -->
+  <div class="search-bar">
+    <input type="text" id="search" placeholder="活動名で検索（例：歩行、掃除、水泳）" oninput="renderAll()">
+    <div class="filter-chips" id="filter-chips"></div>
+  </div>
+
+  <div id="tables-area"></div>
+
+  <!-- 広告中段 -->
+  <div class="ad-mid">ADVERTISEMENT</div>
+
+  <div class="source">
+    <strong>出典・参考文献</strong><br>
+    Ainsworth BE, et al. (2011). 2011 Compendium of Physical Activities: a second update of codes and MET values. <em>Medicine &amp; Science in Sports &amp; Exercise</em>, 43(8), 1575–1581.<br>
+    厚生労働省（2013）. 健康づくりのための身体活動基準 2013.<br>
+    厚生労働省（2023）. 健康づくりのための身体活動・運動ガイド 2023.<br>
+    本表の数値は参考値であり、個人の体格・健康状態により実際の運動強度は異なります。医療・リハビリへの適用は担当専門職の判断のもとで行ってください。
+  </div>
+</div>
+
+<div class="ad-bottom">ADVERTISEMENT</div>
+
+<script>
+const INTENSITY = [
+  { min:1.0, max:1.6, name:"安静",       color:"#78909c", bg:"#eceff1" },
+  { min:1.6, max:2.0, name:"非常に軽い", color:"#546e7a", bg:"#f0f4f8" },
+  { min:2.0, max:3.0, name:"軽い",       color:"#1565c0", bg:"#e3f0fb" },
+  { min:3.0, max:4.0, name:"中程度",     color:"#00796b", bg:"#e0f2f1" },
+  { min:4.0, max:5.0, name:"やや強い",   color:"#558b2f", bg:"#f1f8e9" },
+  { min:5.0, max:6.0, name:"強い",       color:"#e65100", bg:"#fff3e0" },
+  { min:6.0, max:7.5, name:"かなり強い", color:"#bf360c", bg:"#fbe9e7" },
+  { min:7.5, max:9.0, name:"非常に強い", color:"#b71c1c", bg:"#fce4ec" },
+  { min:9.0, max:99,  name:"最大強度",   color:"#4a148c", bg:"#f3e5f5" },
+];
+function getInt(m) { return INTENSITY.find(i => m >= i.min && m < i.max) || INTENSITY[INTENSITY.length-1]; }
+
+const CATEGORIES = [
+  {
+    id:"rest", name:"安静・基本動作", items:[
+      {mets:0.9, act:"睡眠", note:""},
+      {mets:1.0, act:"仰臥位安静", note:""},
+      {mets:1.3, act:"座位安静（TV視聴・読書）", note:""},
+      {mets:1.5, act:"座位 — 軽い事務作業", note:""},
+      {mets:1.8, act:"立位安静", note:""},
+      {mets:1.8, act:"トイレ動作（移乗を含まない）", note:""},
+      {mets:2.0, act:"入浴（浴槽）", note:""},
+      {mets:2.0, act:"シャワー浴", note:""},
+      {mets:2.0, act:"食事（座位）", note:""},
+      {mets:2.0, act:"更衣・洗面・歯磨き", note:""},
+      {mets:2.3, act:"立って身支度・軽い家事準備", note:""},
+      {mets:2.5, act:"ストレッチング（軽い）", note:"厚労省基準 2013"},
+      {mets:2.8, act:"ラジオ体操（座位）", note:""},
+      {mets:3.5, act:"ラジオ体操（立位・第一）", note:""},
+    ]
+  },
+  {
+    id:"walk", name:"歩行・移動", items:[
+      {mets:2.0, act:"ゆっくり歩行（2.0km/h）", note:""},
+      {mets:2.5, act:"歩行（2.7km/h）", note:"Compendium 2011"},
+      {mets:2.8, act:"ゆっくりした平地歩行（3.0km/h）", note:"厚労省"},
+      {mets:3.0, act:"普通歩行（3.2km/h）", note:"Compendium 2011"},
+      {mets:3.5, act:"速歩（4.5km/h）", note:""},
+      {mets:4.3, act:"速歩（6.4km/h）", note:"Compendium 2011"},
+      {mets:5.0, act:"非常に速い速歩（≈6.5km/h）", note:""},
+      {mets:3.0, act:"犬の散歩", note:"厚労省"},
+      {mets:4.0, act:"階段昇降（ゆっくり）", note:""},
+      {mets:6.0, act:"階段昇降（普通）", note:""},
+      {mets:8.8, act:"階段昇降（速い）", note:"厚労省"},
+      {mets:3.0, act:"買い物（徒歩）", note:""},
+      {mets:2.5, act:"車の運転", note:""},
+      {mets:2.3, act:"自転車移動（ゆっくり・8km/h）", note:""},
+      {mets:3.5, act:"自転車（軽い・12km/h）", note:""},
+      {mets:4.0, act:"自転車（普通・16km/h）", note:""},
+      {mets:6.8, act:"自転車（速い・22km/h）", note:""},
+      {mets:10.0, act:"自転車（高速・32km/h以上）", note:""},
+    ]
+  },
+  {
+    id:"ergo", name:"エルゴメーター（推定値）", items:[
+      {mets:3.0, act:"エルゴメーター：50W（体重60kg）", note:"ACSM式推定"},
+      {mets:3.5, act:"エルゴメーター：60W（体重60kg）", note:"ACSM式推定"},
+      {mets:4.0, act:"エルゴメーター：70W（体重60kg）", note:"ACSM式推定"},
+      {mets:4.6, act:"エルゴメーター：80W（体重60kg）", note:"ACSM式推定"},
+      {mets:5.2, act:"エルゴメーター：90W（体重60kg）", note:"ACSM式推定"},
+      {mets:5.7, act:"エルゴメーター：100W（体重60kg）", note:"ACSM式推定"},
+      {mets:7.0, act:"エルゴメーター：125W（体重60kg）", note:"ACSM式推定"},
+      {mets:8.2, act:"エルゴメーター：150W（体重60kg）", note:"ACSM式推定"},
+      {mets:10.7, act:"エルゴメーター：200W（体重60kg）", note:"ACSM式推定"},
+      {mets:3.5, act:"ハンドエルゴメーター（軽い）", note:"Compendium 2011"},
+      {mets:6.0, act:"ハンドエルゴメーター（中程度）", note:"Compendium 2011"},
+    ]
+  },
+  {
+    id:"housework", name:"家事・日常生活活動", items:[
+      {mets:1.8, act:"皿洗い（座位）", note:""},
+      {mets:2.5, act:"皿洗い（立位）", note:"厚労省"},
+      {mets:2.0, act:"洗濯物干し", note:""},
+      {mets:2.3, act:"アイロンがけ", note:""},
+      {mets:2.3, act:"ガーデニング・水やり", note:"厚労省"},
+      {mets:2.5, act:"料理（座位）", note:""},
+      {mets:3.0, act:"料理・食事の準備（立位）", note:""},
+      {mets:3.3, act:"掃除機かけ（普通）", note:"厚労省"},
+      {mets:3.5, act:"床磨き・掃き掃除", note:""},
+      {mets:3.5, act:"窓ふき", note:""},
+      {mets:4.0, act:"庭仕事（草むしり）", note:""},
+      {mets:5.0, act:"庭仕事（スコップ・穴掘り）", note:""},
+      {mets:7.8, act:"農作業（重い）", note:"厚労省"},
+      {mets:2.5, act:"子どもと遊ぶ（軽い・座位）", note:""},
+      {mets:3.5, act:"子どもと遊ぶ（中程度）", note:""},
+      {mets:5.8, act:"子どもと活発に遊ぶ", note:"厚労省"},
+    ]
+  },
+  {
+    id:"sport", name:"スポーツ・運動", items:[
+      {mets:2.5, act:"ヨガ（ゆっくり）", note:""},
+      {mets:3.0, act:"太極拳", note:"Compendium 2011"},
+      {mets:3.5, act:"ボウリング", note:""},
+      {mets:3.5, act:"ゴルフ（カート使用）", note:""},
+      {mets:4.3, act:"ゴルフ（歩いて）", note:""},
+      {mets:4.0, act:"卓球", note:""},
+      {mets:4.5, act:"バドミントン（レクリエーション）", note:""},
+      {mets:5.5, act:"バドミントン（競技）", note:""},
+      {mets:4.0, act:"軽い筋力トレーニング", note:""},
+      {mets:6.0, act:"中程度の筋力トレーニング", note:""},
+      {mets:8.0, act:"激しい筋力トレーニング", note:""},
+      {mets:4.5, act:"テニス（ダブルス）", note:""},
+      {mets:7.3, act:"テニス（シングルス）", note:""},
+      {mets:5.5, act:"バスケットボール（練習）", note:""},
+      {mets:8.0, act:"バスケットボール（試合）", note:""},
+      {mets:7.0, act:"サッカー（レクリエーション）", note:""},
+      {mets:10.0, act:"サッカー（試合）", note:""},
+      {mets:5.5, act:"バレーボール（レクリエーション）", note:""},
+      {mets:4.0, act:"エアロビクス（低強度）", note:""},
+      {mets:6.5, act:"エアロビクス（高強度）", note:""},
+    ]
+  },
+  {
+    id:"run", name:"ジョギング・ランニング", items:[
+      {mets:6.0, act:"ジョギング（軽い・5.5km/h）", note:""},
+      {mets:7.0, act:"ランニング（7.0km/h）", note:"Compendium 2011"},
+      {mets:8.0, act:"ランニング（8.0km/h）", note:"Compendium 2011"},
+      {mets:9.0, act:"ランニング（9.0km/h）", note:"Compendium 2011"},
+      {mets:10.0, act:"ランニング（10.0km/h）", note:"Compendium 2011"},
+      {mets:11.0, act:"ランニング（11.0km/h）", note:"Compendium 2011"},
+      {mets:11.5, act:"ランニング（12.0km/h）", note:"Compendium 2011"},
+      {mets:12.5, act:"ランニング（13.0km/h）", note:"Compendium 2011"},
+      {mets:13.5, act:"ランニング（14.5km/h）", note:"Compendium 2011"},
+      {mets:16.0, act:"全力ランニング（マラソン選手レベル）", note:""},
+      {mets:4.5, act:"縄跳び（ゆっくり）", note:""},
+      {mets:8.8, act:"縄跳び（普通）", note:"Compendium 2011"},
+      {mets:12.3, act:"縄跳び（速い）", note:"Compendium 2011"},
+    ]
+  },
+  {
+    id:"swim", name:"水中活動", items:[
+      {mets:2.5, act:"水中歩行（ゆっくり）", note:""},
+      {mets:3.5, act:"水中歩行（普通）", note:"Compendium 2011"},
+      {mets:4.5, act:"水中歩行（速い）", note:""},
+      {mets:5.0, act:"水泳（ゆっくり・クロール）", note:""},
+      {mets:7.0, act:"水泳（普通・クロール）", note:"Compendium 2011"},
+      {mets:10.0, act:"水泳（速い・クロール）", note:"Compendium 2011"},
+      {mets:7.0, act:"水泳（背泳ぎ）", note:""},
+      {mets:8.3, act:"水泳（平泳ぎ）", note:"Compendium 2011"},
+      {mets:11.0, act:"水泳（バタフライ）", note:"Compendium 2011"},
+      {mets:6.0, act:"水泳（水球）", note:""},
+      {mets:3.0, act:"水中リラクゼーション", note:""},
+    ]
+  },
+  {
+    id:"rehab", name:"リハビリ・治療的運動", items:[
+      {mets:1.5, act:"他動的関節可動域訓練（患者側）", note:""},
+      {mets:2.0, act:"自動介助・自動 ROM 訓練", note:""},
+      {mets:2.3, act:"ベッドサイドリハビリ（軽度）", note:""},
+      {mets:2.5, act:"起立・立位訓練（短時間）", note:""},
+      {mets:3.0, act:"平行棒内歩行訓練", note:""},
+      {mets:3.5, act:"歩行訓練（補助具あり）", note:""},
+      {mets:4.0, act:"歩行訓練（独立歩行・やや速い）", note:""},
+      {mets:2.5, act:"作業療法（軽い手工芸・着座）", note:""},
+      {mets:3.0, act:"作業療法（立位・軽い作業）", note:""},
+      {mets:2.0, act:"上肢 ROM 自主訓練（座位）", note:""},
+      {mets:3.0, act:"下肢筋力訓練（軽い・座位）", note:""},
+    ]
+  },
+  {
+    id:"work", name:"職業・仕事", items:[
+      {mets:1.5, act:"デスクワーク、PC操作", note:"Compendium 2011"},
+      {mets:2.0, act:"立って接客・授業", note:""},
+      {mets:2.5, act:"調理師・厨房作業", note:""},
+      {mets:3.0, act:"看護・介護（歩行を含む）", note:""},
+      {mets:3.5, act:"作業療法士・理学療法士（臨床業務）", note:"推定値"},
+      {mets:4.0, act:"大工・軽い建設作業", note:""},
+      {mets:5.0, act:"農業（中程度）", note:""},
+      {mets:6.0, act:"重い荷物の運搬", note:""},
+    ]
+  },
+];
+
+const ALL_CAT_NAMES = CATEGORIES.map(c => c.name);
+let activeCats = new Set(CATEGORIES.map(c => c.id));
+let searchTerm = '';
+
+function init() {
+  // 凡例
+  const lr = document.getElementById('legend-row');
+  INTENSITY.forEach(i => {
+    const d = document.createElement('div');
+    d.className = 'legend-item';
+    d.innerHTML = `<div class="legend-dot" style="background:${i.color};"></div><span>${i.min}–${i.max < 99 ? i.max : '+'} ${i.name}</span>`;
+    lr.appendChild(d);
+  });
+
+  // フィルターチップ
+  const fc = document.getElementById('filter-chips');
+  CATEGORIES.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'fchip on';
+    b.textContent = c.name;
+    b.dataset.id = c.id;
+    b.onclick = () => {
+      if (activeCats.has(c.id)) activeCats.delete(c.id);
+      else activeCats.add(c.id);
+      b.className = 'fchip' + (activeCats.has(c.id) ? ' on' : '');
+      renderAll();
+    };
+    fc.appendChild(b);
+  });
+  renderAll();
+}
+
+function renderAll() {
+  searchTerm = document.getElementById('search').value.toLowerCase();
+  const area = document.getElementById('tables-area');
+  let html = '';
+  let totalShown = 0;
+
+  CATEGORIES.forEach(cat => {
+    if (!activeCats.has(cat.id)) return;
+    const filtered = cat.items.filter(item =>
+      !searchTerm || item.act.toLowerCase().includes(searchTerm) || item.note.toLowerCase().includes(searchTerm)
+    );
+    if (!filtered.length) return;
+    totalShown += filtered.length;
+
+    html += `<div class="cat-block">
+      <div class="cat-header">${cat.name} <span class="cat-count">${filtered.length} 項目</span></div>
+      <table class="mets-tbl">
+        <thead><tr><th style="width:60px;">METs</th><th>活動・動作</th><th style="width:88px;">強度</th><th style="width:120px;">出典</th></tr></thead>
+        <tbody>`;
+    filtered.forEach(item => {
+      const iv = getInt(item.mets);
+      html += `<tr>
+        <td class="mv" style="color:${iv.color}">${item.mets.toFixed(1)}</td>
+        <td>${item.act}</td>
+        <td><span class="int-badge" style="background:${iv.bg}; color:${iv.color};">${iv.name}</span></td>
+        <td style="font-size:11px; color:#8a9aaa;">${item.note}</td>
+      </tr>`;
+    });
+    html += '</tbody></table></div>';
+  });
+
+  if (!totalShown) html = '<div class="no-match">該当する活動が見つかりませんでした。</div>';
+  area.innerHTML = html;
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
